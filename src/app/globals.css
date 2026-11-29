@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lavender: #e5e9fa;
+  --color-cream: #fdf5e1;
+  --color-primary: #536cdf;
+  --color-logo: #5670e4;
+  --color-accent: #8095f4;
+  --color-ink: #1f1f1f;
+  --color-nav: #292929;
+  --color-body: #444444;
+  --color-muted: #656565;
+
+  --animate-caret: caret 0.9s step-end infinite;
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-barlow), sans-serif;
+  --font-condensed: var(--font-barlow-condensed), sans-serif;
+}
+
+/* Height of the fixed navigation, also used to keep anchors clear of it. */
+:root {
+  --nav-height: 64px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --nav-height: 90px;
+  }
+}
+
+html {
+  scroll-padding-top: var(--nav-height);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
