@@ -4,4 +4,6 @@ export const site = {
   cvUrl: "/Resume_SandraRenteria.pdf",
   linkedinUrl: "https://www.linkedin.com/in/sandrarenteriacastillo/",
   behanceUrl: "https://www.behance.net/Srenteria",
+  /** Formspree form that emails the contact messages. Public by design. */
+  contactFormUrl: "https://formspree.io/f/mwlodveb",
 };

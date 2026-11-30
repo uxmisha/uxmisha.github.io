@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useT } from "@/lib/i18n";
+import { site } from "@/lib/site";
 
 const fields = [
   { name: "name", label: { en: "Name", es: "Nombre" }, type: "text", autoComplete: "name", required: true },
@@ -15,15 +16,44 @@ const fieldClass =
 
 const labelClass = "block text-[15px] font-semibold tracking-[0.03em] text-body";
 
+type Status = "idle" | "sending" | "sent" | "error";
+
 export function ContactForm() {
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
   const t = useT();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // TODO: connect an email service or API route. Nothing is sent yet.
-    setSubmitted(true);
+    if (status === "sending") return;
+    const form = event.currentTarget;
+    setStatus("sending");
+    try {
+      const response = await fetch(site.contactFormUrl, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error(`Formspree answered ${response.status}`);
+      form.reset();
+      setStatus("sent");
+    } catch {
+      // What was typed stays in the form, so it can be sent again.
+      setStatus("error");
+    }
   }
+
+  const messages: Record<Status, string> = {
+    idle: "",
+    sending: "",
+    sent: t(
+      "Thank you! Your message was sent.",
+      "¡Gracias! Tu mensaje se envió correctamente.",
+    ),
+    error: t(
+      "Your message couldn’t be sent. Please try again.",
+      "No se pudo enviar tu mensaje. Inténtalo de nuevo.",
+    ),
+  };
 
   return (
     <form
@@ -47,21 +77,20 @@ export function ContactForm() {
           className={`${fieldClass} block h-[150px] resize-y py-3 font-normal leading-[1.5]`}
         />
       </label>
+      {/* Spam trap: people never see this field, so a filled one is discarded. */}
+      <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <button
         type="submit"
-        className="h-[52px] cursor-pointer rounded-[10px] bg-primary px-8 text-[16px] font-semibold tracking-[0.05em] text-white transition hover:brightness-90 sm:col-span-2 sm:justify-self-end md:text-[17px]"
+        disabled={status === "sending"}
+        className="h-[52px] cursor-pointer rounded-[10px] bg-primary px-8 text-[16px] font-semibold tracking-[0.05em] text-white transition hover:brightness-90 disabled:cursor-wait disabled:opacity-60 sm:col-span-2 sm:justify-self-end md:text-[17px]"
       >
-        {t("Send message", "Enviar mensaje")}
+        {status === "sending" ? t("Sending…", "Enviando…") : t("Send message", "Enviar mensaje")}
       </button>
       <p
         role="status"
         className="rounded-[10px] bg-cream px-4 py-3 text-center text-[14px] text-body empty:hidden sm:col-span-2"
       >
-        {submitted &&
-          t(
-            "This form isn’t connected yet, so your message wasn’t sent.",
-            "Este formulario aún no está conectado, así que tu mensaje no se envió.",
-          )}
+        {messages[status]}
       </p>
     </form>
   );

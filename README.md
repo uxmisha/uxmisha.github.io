@@ -20,8 +20,11 @@ El selector EN/ESP cambia los textos sin cambiar de página. Cada texto está ju
 Cada `git push` a `main` publica la web en https://uxmisha.github.io (`.github/workflows/deploy.yml`).
 En el repositorio, **Settings → Pages → Source** debe estar en **GitHub Actions**.
 
+## Formulario de contacto
+
+Los mensajes llegan por Formspree (`contactFormUrl` en `src/lib/site.ts`).
+
 ## Pendiente
 
-- Envío del formulario: `src/components/ContactForm.tsx`.
 - `package.json` fija `magic-string` 0.30 (`overrides`) porque la versión 1.x no carga en Node 22.11.
   Puede quitarse al actualizar a Node 22.12 o superior.
